@@ -1,0 +1,12 @@
+# Student-generated work
+*.pdf
+Grocery_Test_*.groceryprogress.json
+Grocery_Original_Saved_Data.json
+
+# Local and temporary files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.bak

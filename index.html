@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Grocery Planning Challenge</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ee;--accent:#3157c8;--accent2:#6d5bd0;--good:#15803d;--warn:#b45309;--bad:#b91c1c;--soft:#eef2ff;--purple:#7c3aed}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.45}
+.shell{max-width:1120px;margin:0 auto;padding:18px}.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:14px;box-shadow:0 8px 24px rgba(49,87,200,.16)}
+.hero h1{margin:3px 0 7px;font-size:29px}.hero p{margin:0;max-width:900px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.save-status{font-size:13px;background:rgba(255,255,255,.14);padding:7px 10px;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.23);padding:9px 11px;border-radius:11px}.stat b{display:block;font-size:20px}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:15px}.step{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}.step:hover{border-color:#a5b4fc;background:#f8faff}.step.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}.step.done{background:#ecfdf5;border-color:#86efac;color:#166534}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px rgba(15,23,42,.05);margin-bottom:16px}.card h2,.card h3{margin-top:0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.inventory{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.invitem,.tracked{border:1px solid var(--line);padding:9px 10px;border-radius:10px;background:#fafcff}.invitem b,.tracked b{display:block}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#e2e8f0;color:#334155;margin-left:5px}.pill.good{background:#dcfce7;color:#166534}.pill.warn{background:#ffedd5;color:#9a3412}.pill.purple{background:#ede9fe;color:#6d28d9}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit}button.primary{background:var(--accent);color:#fff}button.secondary{background:#e2e8f0;color:#1e293b}button.danger{background:#fee2e2;color:#991b1b}button.ghost{background:#fff;border:1px solid var(--line);color:#334155}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}.action-left,.action-right{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;transition:border-color .12s,box-shadow .12s}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid rgba(49,87,200,.22);outline-offset:2px;border-color:#3157c8}input[readonly]{background:#f8fafc;color:#475569}textarea{min-height:86px;resize:vertical}.field label,.field-label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}.req{color:var(--bad)}
+.meal{border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}.meal-head{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:end}.ingredient-head{display:grid;grid-template-columns:1.7fr .55fr .72fr auto;gap:8px;margin-top:12px;font-size:12px;font-weight:700;color:#475569}.ingredient-row{display:grid;grid-template-columns:1.7fr .55fr .72fr auto;gap:8px;margin-top:7px;align-items:center}.protein-row{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;padding:9px;margin-top:10px}.protein-tag{font-size:12px;font-weight:700;color:#166534;margin-bottom:5px}.tiny{padding:8px 10px}
+.notice{padding:11px 12px;border-radius:10px;margin:10px 0;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}.warning{background:#fff7ed;color:#9a3412;border-color:#fed7aa}.success{background:#ecfdf5;color:#166534;border-color:#bbf7d0}.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.card,.shop-item,.shop-field,.grid>*{min-width:0}.shop-grid{display:grid;grid-template-columns:1.35fr .72fr .62fr .62fr;gap:8px;margin-top:8px;align-items:end}.shop-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.shop-field label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}.input-prefix{display:flex;align-items:stretch}.input-prefix span{display:flex;align-items:center;padding:0 9px;border:1px solid #cbd5e1;border-right:0;border-radius:9px 0 0 9px;background:#f8fafc;font-weight:700}.input-prefix input{border-radius:0 9px 9px 0}.sample-row{border:2px dashed #94a3b8;background:#f8fafc}.sample-tag{font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.completion-list{font-size:13px;margin:8px 0 0;padding-left:18px}.completion-list li{margin:3px 0}.print-lock{font-size:13px;margin-top:9px}.sticky{position:sticky;top:10px}.summary{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.summary strong{font-size:22px}.budgetbar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}.budgetfill{height:100%;background:#3157c8;width:0%}.over .budgetfill{background:#b91c1c}.backupbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.identitybar{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:10px;align-items:end;margin-bottom:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}.attempt-id{font-size:12px;color:#64748b;text-align:right}.attempt-id b{display:block;color:#334155;font-size:14px;letter-spacing:.08em}.hidden{display:none!important}.print-only{display:none}
+.teacher-check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px}.teacher-check input{width:auto;margin-top:3px;transform:scale(1.2)}
+.mobile-field-label{display:none;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.035em;margin-bottom:3px}.button-link{display:inline-block;border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none;background:var(--accent);color:#fff}.button-link:hover{filter:brightness(.97)}.backup-reminder{font-size:13px;color:#475569;display:flex;align-items:center;padding:6px 2px}.undo-toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#1e293b;color:#fff;border-radius:12px;padding:11px 13px;box-shadow:0 10px 30px rgba(15,23,42,.24);display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 36px))}.undo-toast button{background:#fff;color:#1e293b;padding:6px 9px}.recipe-note{font-size:11px;color:#64748b;margin-top:2px}
+.menu-help{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);font-size:13px;color:#475569}.menu-help b{color:#334155}.menu-error-summary{margin:0 0 14px}.menu-error-summary ul{margin:7px 0 0;padding-left:20px}.menu-error-summary li{margin:3px 0}.field-error{border-color:#dc2626!important;background:#fff7f7!important;box-shadow:0 0 0 3px rgba(220,38,38,.09)!important}.meal.has-error{border-color:#fca5a5;background:#fffafa}.protein-row.has-error{border-color:#fca5a5;background:#fff7f7}.teacher-check.has-error{border-color:#fca5a5;background:#fff7f7}.field-error-note{font-size:11px;color:#b91c1c;font-weight:700;margin-top:3px}.workflow-section{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}.workflow-section.locked{background:#f8fafc;color:#64748b}.phase-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.phase-number{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}.phase-head h3{margin:0 0 3px}.phase-head p{margin:0;color:var(--muted);font-size:13px}.duplicate-card{border:1px solid #c4b5fd;background:#fcfbff;border-radius:12px;padding:12px;margin:9px 0}.duplicate-card h4{margin:0 0 8px;font-size:16px}.source-list{display:grid;gap:5px;margin:8px 0 10px}.source-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid #ede9fe;font-size:13px}.combine-controls{display:grid;grid-template-columns:minmax(120px,.55fr) minmax(130px,.65fr) auto;gap:8px;align-items:end}.combine-controls label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}.final-list{display:grid;gap:8px}.final-row{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(150px,.9fr) minmax(150px,.9fr) minmax(200px,1.1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px;background:#fff}.final-row.required-row{background:#fffaf0;border-color:#fed7aa}.final-item b{display:block}.final-meta{font-size:12px;color:#64748b;margin-top:2px}.decision-box{background:#f8fafc;border-radius:9px;padding:8px 9px;font-size:12px}.decision-box b{display:block;color:#334155}.buy-control{display:grid;grid-template-columns:minmax(80px,.7fr) minmax(105px,1fr);gap:7px}.buy-hint{font-size:11px;color:#64748b;margin-top:4px}.completion-summary{border:1px solid #c7d2fe;background:#f8faff;border-radius:12px;padding:11px 12px;margin:12px 0}.completion-summary b{display:block;margin-bottom:7px}.status-row{display:flex;gap:6px;flex-wrap:wrap}.status-chip{padding:4px 8px;border-radius:999px;background:#e2e8f0;color:#334155;font-size:12px;font-weight:700}.status-chip.good{background:#dcfce7;color:#166534}.status-chip.warn{background:#ffedd5;color:#9a3412}.inline-message{margin-bottom:14px}.pdf-note{font-size:12px;color:#64748b;margin-top:7px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.sticky{position:static}.final-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.final-item{grid-column:1/-1}}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.combine-controls,.final-row{grid-template-columns:1fr}.buy-control{grid-template-columns:1fr 1fr}.progress{grid-template-columns:repeat(2,1fr)}.meal-head,.ingredient-head,.ingredient-row,.shop-row,.shop-grid{grid-template-columns:1fr}.sticky{position:static}.ingredient-head{display:none}.mobile-field-label{display:block}.backupbar{align-items:flex-start}.backup-reminder{width:100%;padding-top:2px}}
+@media(max-width:520px){.grid,.stats,.inventory,.progress,.identitybar{grid-template-columns:1fr}.attempt-id{text-align:left}.shell{padding:10px}.hero{padding:17px}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<section class="hero">
+  <div class="topline"><div><div style="font-size:13px;opacity:.9">Consumer Economics • Unit 6 Test</div><h1>Weekly Grocery Planning Challenge</h1></div><div class="save-status" id="saveStatus">Saved automatically on this device ✓</div></div>
+  <p>Plan five dinners, use household inventory wisely, include required household items, and shop at Walmart without going over budget.</p>
+  <div class="stats"><div class="stat"><span>Budget</span><b id="budgetStat">$0</b></div><div class="stat"><span>Inventory</span><b id="inventoryStat">0</b></div><div class="stat"><span>Required Items</span><b id="trackedStat">0</b></div><div class="stat"><span>Cart Total</span><b id="cartStat">$0.00</b></div></div>
+</section>
+<div class="backupbar no-print"><button class="ghost" id="downloadBackup">💾 Download Progress Backup</button><button class="ghost" id="restoreBtn">📂 Restore Progress</button><span class="backup-reminder">Working another day or on another Chromebook? Download a backup before you leave.</span><input class="hidden" type="file" id="restoreFile" accept=".json,.groceryprogress,application/json"></div>
+<div class="identitybar"><div class="field"><label for="studentName">Student Name <span class="req">*</span></label><input id="studentName" maxlength="80" autocomplete="name" placeholder="First and last name"></div><div class="attempt-id">Attempt ID<b id="attemptId"></b></div></div>
+<div class="progress" id="progress"></div>
+<div id="recoveryHost" class="no-print"></div>
+<main id="app"></main>
+</div>
+<div id="undoHost" class="no-print"></div>
+<script>
+const STORAGE_KEY='groceryPlanningTestV3';
+const DATA_VERSION=3;
+const BUDGET_MIN=84;
+const BUDGET_MAX=116;
+const staples=[
+ {n:'Salt',u:'container',q:1,w:.96},{n:'Black pepper',u:'container',q:1,w:.92},{n:'Butter',u:'sticks',q:2,w:.88},{n:'Cooking oil',u:'bottle',q:1,w:.86},{n:'Flour',u:'cups',q:5,w:.76},{n:'Sugar',u:'cups',q:4,w:.76},{n:'Garlic powder',u:'container',q:1,w:.74},{n:'Onion powder',u:'container',q:1,w:.66},{n:'Italian seasoning',u:'container',q:1,w:.61},{n:'Ketchup',u:'bottle',q:1,w:.66},{n:'Mustard',u:'bottle',q:1,w:.62},{n:'Mayonnaise',u:'jar',q:1,w:.58}
+];
+const pantryPool=[['Rice',4,'cups'],['Spaghetti',1,'box'],['Pasta sauce',1,'jar'],['Taco shells',1,'box'],['Tortillas',8,'count'],['Bread',8,'slices'],['Peanut butter',1,'jar'],['Canned tomatoes',2,'cans'],['Chicken broth',1,'carton'],['Potatoes',4,'count'],['Onions',3,'count'],['Macaroni',1,'box']];
+const coldPool=[['Eggs',8,'count'],['Milk',.5,'gallon'],['Cheddar cheese',4,'oz'],['Sour cream',8,'oz'],['Carrots',5,'count'],['Celery',4,'stalks'],['Ground beef',1,'lb'],['Chicken breasts',2,'lb'],['Frozen broccoli',1,'bag'],['Frozen mixed vegetables',1,'bag']];
+const trackedPool=['Milk','Bananas','Toilet paper','Dish soap','Laundry detergent','Bread','Eggs','Paper towels','Apples','Cereal','Trash bags','Shampoo'];
+const units=['bag','bottle','box','can','cans','carton','count','cups','gallon','item','jar','lb','oz','package','slices','stalks','tbsp','tsp'];
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const steps=['Household','Dinner Menu','Shopping List','Walmart & Review'];
+let state={};
+let transientNotice='';
+let recoveryRaw='', autosaveBlocked=false, recoveryMessage='';
+function makeAttemptId(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function freshState(){return {version:DATA_VERSION,studentName:'',attemptId:makeAttemptId(),step:0,budget:rand(BUDGET_MIN,BUDGET_MAX),inventory:makeInventory(),tracked:sample(trackedPool,rand(4,6)),meals:days.map(d=>({day:d,main:'',side:'',protein:{name:'',qty:'',unit:'lb'},ingredients:[{id:uid(),name:'',qty:'',unit:'count'}]})),master:[],masterBuilt:false,teacherChecked:false,shop:{},reflection:{}}}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}function sample(a,n){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x.slice(0,n)}function uid(){return Math.random().toString(36).slice(2,9)}
+function makeInventory(){let out=[];staples.forEach(s=>{if(Math.random()<s.w)out.push({name:s.n,qty:s.q,unit:s.u,level:Math.random()<.18?'low':'on hand'})});sample(pantryPool,rand(5,7)).forEach(x=>out.push({name:x[0],qty:x[1],unit:x[2],level:Math.random()<.25?'low':'on hand'}));sample(coldPool,rand(4,6)).forEach(x=>out.push({name:x[0],qty:x[1],unit:x[2],level:Math.random()<.32?'low':'on hand'}));return out}
+
+function validNumber(value,min=0,integer=false,allowBlank=false){
+ if(allowBlank&&value==='')return true;
+ if(typeof value!=='number'&&typeof value!=='string')return false;
+ if(typeof value==='string'&&!/^\d+(?:\.\d+)?$/.test(value))return false;
+ const n=Number(value);return Number.isFinite(n)&&n>=min&&(!integer||Number.isInteger(n));
+}
+function editableNumber(v){return v===''||((typeof v==='number'||typeof v==='string')&&/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(String(v))&&Number.isFinite(Number(v)))}
+function validateState(s){
+ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),str=x=>typeof x==='string',id=x=>str(x)&&/^[a-zA-Z0-9]{1,30}$/.test(x);
+ const ingredient=x=>obj(x)&&str(x.name)&&editableNumber(x.qty)&&units.includes(x.unit);
+ if(!obj(s)||s.version!==DATA_VERSION||!str(s.studentName)||s.studentName.length>120||!id(s.attemptId)||!validNumber(s.budget,BUDGET_MIN,true)||s.budget>BUDGET_MAX||!Number.isInteger(s.step)||s.step<0||s.step>3)throw Error('Invalid household or version.');
+ if(!Array.isArray(s.inventory)||!s.inventory.length||!s.inventory.every(x=>obj(x)&&str(x.name)&&validNumber(x.qty)&&[...units,'container','sticks'].includes(x.unit)&&['low','on hand'].includes(x.level)))throw Error('Invalid inventory.');
+ if(!Array.isArray(s.tracked)||s.tracked.length<4||s.tracked.length>6||new Set(s.tracked).size!==s.tracked.length||!s.tracked.every(x=>trackedPool.includes(x)))throw Error('Invalid required items.');
+ if(!Array.isArray(s.meals)||s.meals.length!==5||!s.meals.every((m,i)=>obj(m)&&m.day===days[i]&&str(m.main)&&str(m.side)&&ingredient(m.protein)&&Array.isArray(m.ingredients)&&m.ingredients.every(x=>ingredient(x)&&id(x.id))))throw Error('Invalid menu.');
+ const ingredientIds=s.meals.flatMap(m=>m.ingredients.map(x=>x.id));if(new Set(ingredientIds).size!==ingredientIds.length)throw Error('Repeated ingredient IDs.');
+ if(typeof s.masterBuilt!=='boolean'||typeof s.teacherChecked!=='boolean'||!Array.isArray(s.master)||!obj(s.shop)||!obj(s.reflection)||!Object.values(s.reflection).every(str))throw Error('Invalid progress structure.');
+ if(!s.master.every(x=>obj(x)&&id(x.id)&&str(x.name)&&editableNumber(x.qty)&&units.includes(x.unit)&&str(x.source)&&typeof x.required==='boolean'&&Array.isArray(x.sourceKeys)&&x.sourceKeys.every(str)&&(!x.coveredBy||id(x.coveredBy))&&(!x.sourceSnapshot||Array.isArray(x.sourceSnapshot)&&x.sourceSnapshot.every(t=>obj(t)&&str(t.key)&&str(t.name)&&validNumber(t.qty)&&str(t.unit)))))throw Error('Invalid shopping list.');
+ if(new Set(s.master.map(x=>x.id)).size!==s.master.length)throw Error('Repeated shopping IDs.');
+ if(!Object.entries(s.shop).every(([key,x])=>id(key)&&obj(x)&&(!('product' in x)||str(x.product))&&(!('price' in x)||editableNumber(x.price))&&(!('packages' in x)||editableNumber(x.packages))))throw Error('Invalid product data.');
+ if(s.masterBuilt){const keys=s.master.flatMap(x=>x.sourceKeys);const expected=[];s.meals.forEach((m,i)=>{if(m.protein.name.trim())expected.push(`meal:${i}:protein`);m.ingredients.forEach(x=>{if(x.name.trim())expected.push(`ingredient:${x.id}`)})});s.tracked.forEach(x=>expected.push(`tracked:${norm(x)}`));if(keys.length!==expected.length||new Set(keys).size!==keys.length||expected.some(k=>!keys.includes(k)))throw Error('Shopping sources are incomplete.');for(const name of s.tracked){if(!s.master.some(x=>x.required&&x.name===name&&x.qty>=1&&x.sourceKeys.includes(`tracked:${norm(name)}`)))throw Error('A required household item is missing.')}}
+ return s;
+}
+function recoveryBanner(){
+ const host=document.getElementById('recoveryHost');if(!host)return;
+ host.innerHTML=recoveryRaw?`<div class="notice warning" role="alert"><b>Your previous saved work needs recovery.</b><p>${esc(recoveryMessage)} Download the original saved data before leaving this device. You can also restore a valid progress backup.</p><button class="ghost" id="downloadRecovered">Download Original Saved Data</button></div>`:'';
+ const b=document.getElementById('downloadRecovered');if(b)b.onclick=()=>downloadData(new Blob([recoveryRaw],{type:'application/json'}),'Grocery_Original_Saved_Data.json');
+}
+function load(){
+ let raw=null;
+ try{raw=localStorage.getItem(STORAGE_KEY);state=raw?validateState(JSON.parse(raw)):freshState()}
+ catch(e){state=freshState();if(raw){recoveryRaw=raw;autosaveBlocked=true;try{localStorage.setItem(STORAGE_KEY+':recovery:'+Date.now(),raw);autosaveBlocked=false;recoveryMessage='The original data has been kept separately on this device. This new attempt will save normally.'}catch(copyError){recoveryMessage='The original data is still untouched. Automatic saving for this new attempt is paused; use Download Progress Backup to keep new work.'}}else{autosaveBlocked=true;recoveryMessage='This browser could not access saved progress.'}}
+ render();recoveryBanner();save();
+}
+function flushSave(){clearTimeout(save.t);let el=document.getElementById('saveStatus');if(autosaveBlocked){if(el)el.textContent='Automatic saving unavailable — download a backup';return}try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));if(el)el.textContent='Saved automatically on this device ✓'}catch(e){if(el)el.textContent='⚠ Could not save — download a progress backup'}}
+function save(){let tc=document.getElementById('teacherChecked');if(tc)tc.checked=state.teacherChecked;let el=document.getElementById('saveStatus');if(el)el.textContent=autosaveBlocked?'Automatic saving unavailable — download a backup':'Saving…';clearTimeout(save.t);save.t=setTimeout(flushSave,120)}
+window.addEventListener('pagehide',flushSave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
+function downloadData(blob,filename){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function coveringRow(row){return row.required&&row.coveredBy?state.master.find(x=>!x.required&&x.id===row.coveredBy&&Number(x.qty)>0):null}
+function purchaseRows(){return state.master.filter(x=>Number(x.qty)>0&&!coveringRow(x))}
+function pendingCombinedRows(){return state.master.filter(x=>!x.required&&x.needsRecombine)}
+function roundMoney(n){return Math.round(((Number(n)||0)+Number.EPSILON)*100)/100}function money(n){return '$'+roundMoney(n).toFixed(2)}function esc(s){return String(s??'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[m]))}function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
+function cartTotal(){return roundMoney(Object.entries(state.shop).reduce((sum,[id,x])=>{let row=purchaseRows().find(m=>m.id===id);if(!row)return sum;return sum+roundMoney((Number(x.price)||0)*(Number(x.packages)||0))},0))}
+function renderProgress(){document.getElementById('progress').innerHTML=steps.map((s,i)=>`<button class="step ${i===state.step?'active':''} ${i<state.step?'done':''}" data-step="${i}">${i+1}. ${s}</button>`).join('')}
+function render(){renderProgress();document.getElementById('budgetStat').textContent=money(state.budget);document.getElementById('inventoryStat').textContent=state.inventory.length;document.getElementById('trackedStat').textContent=state.tracked.length;document.getElementById('cartStat').textContent=money(cartTotal());let name=document.getElementById('studentName');if(name)name.value=state.studentName||'';let aid=document.getElementById('attemptId');if(aid)aid.textContent=state.attemptId;let app=document.getElementById('app');app.innerHTML=[household,menu,shoppingList,walmart][state.step]();if(transientNotice){app.insertAdjacentHTML('afterbegin',`<div class="notice error inline-message" role="alert"><b>Check this before continuing:</b><br>${esc(transientNotice)}</div>`);transientNotice=''}bind()}
+function household(){return `<div class="grid"><section class="card"><h2>Your Household Inventory</h2><p class="muted">These items are already available at home. The displayed quantity is the total amount available for all five dinners. “Running low” is a household reminder; it does not reduce the displayed amount. You may build meals around these items, but you do not have to.</p><div class="inventory">${state.inventory.map(x=>`<div class="invitem"><b>${esc(x.name)}</b>${x.qty} ${x.unit}<span class="pill ${x.level==='low'?'warn':'good'}">${x.level==='low'?'running low':'on hand'}</span></div>`).join('')}</div></section><section class="card"><h2>Items Your Household Must Buy</h2><p class="muted">These were tracked during the week and must remain on the final shopping list.</p>${state.tracked.map(x=>`<div class="tracked"><b>${esc(x)}</b><span class="muted">Required household item</span></div>`).join('')}<div class="notice" style="margin-top:14px"><b>Your grocery budget: ${money(state.budget)}</b><br>Use real Walmart prices and current Walmart deals. No pretend sales are built into this test.</div></section></div>${navButtons(null,'Plan My Dinners →',1)}`}
+function menu(){return `<section class="card"><h2>Plan Five Dinners</h2><p class="muted">Each dinner needs a <strong>main dish</strong>, a <strong>side item</strong>, and a required <strong>protein ingredient</strong>. Add every other ingredient you would need, even if it is already in the house. All five main dishes must be different.</p><div class="menu-help"><b>Before continuing:</b> Each day must have a main dish, side, protein name, and protein quantity. Extra ingredient rows may be left completely blank, but once you start a row, enter both the ingredient name and quantity.</div><div id="menuErrorSummary"></div>${state.meals.map((m,mi)=>`<div class="meal" data-meal-card="${mi}"><div class="meal-head"><div><b>${m.day}</b></div><div class="field"><label>Main Dish <span class="req">*</span></label><input data-main="${mi}" value="${esc(m.main)}" placeholder="Example: Chicken tacos"></div><div class="field"><label>Side Item <span class="req">*</span></label><input data-side="${mi}" value="${esc(m.side)}" placeholder="Example: Spanish rice"></div></div><div class="protein-row" data-protein-card="${mi}"><div class="protein-tag">Required Protein Ingredient</div>${ingredientInputs(mi,'protein',m.protein,true)}</div><div class="ingredient-head"><span>Additional ingredient</span><span>Qty</span><span>Unit</span><span></span></div>${m.ingredients.map((ing,ii)=>ingredientInputs(mi,ii,ing,false)).join('')}<button class="secondary tiny add-ing" data-mi="${mi}" style="margin-top:8px">+ Add Ingredient</button></div>`).join('')}<div class="teacher-check" id="teacherCheckWrap"><input type="checkbox" id="teacherChecked" ${state.teacherChecked?'checked':''}><label for="teacherChecked"><b>My teacher has reviewed my menu.</b><br><span class="muted">Use this after your menu meets the automatic requirements and your teacher has quickly approved the five dinners.</span></label></div>${navButtons('← Household','Build My Shopping List →',2,'toShopping')}</section>`}
+function ingredientInputs(mi,key,ing,isProtein){let itemLabel=isProtein?'Protein ingredient':'Ingredient';return `<div class="ingredient-row"><div><span class="mobile-field-label">${itemLabel}</span><input aria-label="${itemLabel} for ${days[mi]}" data-ing-name="${mi}|${key}" value="${esc(ing.name)}" placeholder="${itemLabel}"></div><div><span class="mobile-field-label">Quantity</span><input aria-label="Quantity for ${itemLabel.toLowerCase()} on ${days[mi]}" type="number" min="0" step="0.25" data-ing-qty="${mi}|${key}" value="${ing.qty}" placeholder="Qty"></div><div><span class="mobile-field-label">Unit</span><select aria-label="Unit for ${itemLabel.toLowerCase()} on ${days[mi]}" data-ing-unit="${mi}|${key}">${units.map(u=>`<option ${u===ing.unit?'selected':''}>${u}</option>`).join('')}</select></div>${isProtein?'<span></span>':`<button class="danger tiny remove-ing" data-mi="${mi}" data-ii="${key}" aria-label="Remove ingredient from ${days[mi]}">×</button>`}</div>`}
+function recipeSources(){
+ let sources=[];
+ state.meals.forEach((meal,mi)=>{
+  if(meal.protein.name.trim())sources.push({key:`meal:${mi}:protein`,name:meal.protein.name.trim(),qty:Number(meal.protein.qty)||0,unit:meal.protein.unit,source:`${meal.day} protein`,required:false});
+  meal.ingredients.forEach(ing=>{if(ing.name.trim())sources.push({key:`ingredient:${ing.id}`,name:ing.name.trim(),qty:Number(ing.qty)||0,unit:ing.unit,source:meal.day,required:false})});
+ });
+ state.tracked.forEach(name=>sources.push({key:`tracked:${norm(name)}`,name,qty:1,unit:'item',source:'Required household item',required:true}));
+ return sources;
+}
+function buildMaster(){
+ const oldRows=Array.isArray(state.master)?state.master:[];
+ const oldShop=state.shop||{};
+ const fresh=recipeSources();
+ const freshByKey=new Map(fresh.map(src=>[src.key,src]));
+ const claimed=new Set();
+ const rows=[];
+
+ oldRows.forEach(old=>{
+  const keys=(Array.isArray(old.sourceKeys)&&old.sourceKeys.length?old.sourceKeys:[]).filter(k=>freshByKey.has(k));
+  if(!keys.length)return;
+  keys.forEach(k=>claimed.add(k));
+  const sources=keys.map(k=>freshByKey.get(k));
+  const required=sources.some(x=>x.required);
+  const single=sources.length===1;
+  const recipeQty=sources.reduce((sum,x)=>sum+x.qty,0);
+  const snapshot=sources.map(x=>({key:x.key,name:x.name,qty:x.qty,unit:x.unit}));
+  const wasCombined=old.consolidated||old.sourceKeys?.length>1;
+  const changed=(wasCombined||old.editedQty)&&(old.sourceSnapshot?JSON.stringify(old.sourceSnapshot)!==JSON.stringify(snapshot):true);
+  const sameUnit=sources.every(x=>x.unit===sources[0].unit);
+  rows.push({
+   id:old.id||uid(),
+   name:old.editedName?String(old.name||''):sources[0].name,
+   qty:required?1:(old.editedQty||!single?Math.max(0,Number(old.qty)||0):recipeQty),
+   unit:required?'item':(old.editedUnit||!single||!sameUnit?old.unit:sources[0].unit),
+   source:sources.map(x=>x.source).join(' + '),
+   sourceKeys:keys,
+   recipeQty:sameUnit?recipeQty:null,
+   recipeUnit:sameUnit?sources[0].unit:'mixed',
+   required,
+   editedName:!!old.editedName,
+   editedQty:!!old.editedQty,
+   editedUnit:!!old.editedUnit,
+   consolidated:keys.length>1||!!old.consolidated,
+   sourceSnapshot:snapshot,
+   needsRecombine:!!old.needsRecombine||!!changed,
+   coveredBy:required?(old.coveredBy||''):''
+  });
+ });
+
+ fresh.forEach(src=>{
+  if(claimed.has(src.key))return;
+  rows.push({id:uid(),name:src.name,qty:src.qty,unit:src.unit,source:src.source,sourceKeys:[src.key],recipeQty:src.qty,recipeUnit:src.unit,required:src.required,editedName:false,editedQty:false,editedUnit:false,consolidated:false,sourceSnapshot:[{key:src.key,name:src.name,qty:src.qty,unit:src.unit}],needsRecombine:false,coveredBy:''});
+ });
+
+ rows.sort((a,b)=>norm(a.name).localeCompare(norm(b.name)));
+ const shop={};
+ rows.forEach(row=>{if(oldShop[row.id])shop[row.id]=oldShop[row.id]});
+ state.master=rows;
+ state.masterBuilt=true;
+ state.shop=shop;
+ save();
+}
+function recipeGroups(){let g={};state.master.filter(x=>!x.required).forEach(x=>{let k=norm(x.name);(g[k]||(g[k]=[])).push(x)});return Object.entries(g)}
+function recipeDuplicateGroups(){return recipeGroups().filter(([,rows])=>rows.length>1)}
+function findInventory(name){return state.inventory.find(x=>norm(x.name)===norm(name))}
+function duplicateCount(){return recipeDuplicateGroups().length}
+function shoppingList(){
+ if(!state.masterBuilt)return `<section class="card"><h2>Build Your Shopping List</h2><div class="notice warning">Your menu has changed or the shopping list has not been built yet. Return to Dinner Menu and use <b>Build My Shopping List</b>.</div>${navButtons('← Dinner Menu','',1)}</section>`;
+ const duplicates=recipeDuplicateGroups(),pending=pendingCombinedRows();
+ return `<section class="card"><h2>Build Your Shopping List</h2><p class="muted">Work through these two parts in order. First combine repeated recipe ingredients. Then check your kitchen and decide how much you actually need to buy.</p>
+ <div class="workflow-section"><div class="phase-head"><div class="phase-number">1</div><div><h3>Combine repeated ingredients</h3><p>If the same ingredient appears in more than one meal, add the amounts yourself. Enter the combined amount and click <b>Combine</b>. Required household items are handled in Part 2, where you may identify a recipe purchase that also covers a household need.</p></div></div>
+ ${duplicates.length||pending.length?`<div class="notice"><b>${duplicates.length} duplicate group${duplicates.length===1?'':'s'} to combine; ${pending.length} amount${pending.length===1?'':'s'} to recheck.</b> The app will not do the arithmetic for you.</div>${duplicates.map(([,rows])=>duplicateGroupHtml(rows)).join('')}${pending.map(reconfirmCombinedHtml).join('')}`:`<div class="notice success"><b>✓ Repeated ingredients are handled.</b> Move on to Part 2.</div>`}</div>
+ <div class="workflow-section ${duplicates.length||pending.length?'locked':''}"><div class="phase-head"><div class="phase-number">2</div><div><h3>Check what you already have at home</h3><p>Compare each recipe need with the household inventory. Then enter the amount you actually need to buy. Enter <b>0</b> if the house already has enough. If two items should match but were spelled differently, correct an item name here; the app will send the new duplicate back to Part 1.</p></div></div>
+ ${duplicates.length||pending.length?`<div class="notice warning"><b>Finish Part 1 first.</b> Combine repeated ingredients and recheck any combined amounts affected by menu changes before adjusting the final shopping list.</div>`:finalShoppingListHtml()}</div>
+ ${navButtons('← Dinner Menu','Shop at Walmart →',3)}</section>`
+}
+
+function reconfirmCombinedHtml(row){const sources=recipeSources().filter(x=>row.sourceKeys.includes(x.key));return `<div class="duplicate-card"><h4>${esc(row.name)} — menu changed</h4><div class="notice warning">The recipe amounts or ingredients changed after you combined this entry. Recalculate the total below, then check the household inventory again in Part 2. You will also need to re-enter the product and package quantity for this changed item.</div><div class="source-list">${sources.map(x=>`<div class="source-line"><span>${esc(x.source)}: ${esc(x.name)}</span><b>${x.qty} ${esc(x.unit)}</b></div>`).join('')}</div><div class="combine-controls"><div><label for="reviewQty-${row.id}">Recalculated recipe quantity</label><input id="reviewQty-${row.id}" type="number" min="0.001" step="any" placeholder="Enter the new total"></div><div><label for="reviewUnit-${row.id}">Unit</label><select id="reviewUnit-${row.id}">${units.map(u=>`<option ${u===row.unit?'selected':''}>${u}</option>`).join('')}</select></div><button class="primary reconfirm-combined" data-id="${row.id}">Update Combined Amount</button></div></div>`}
+function duplicateGroupHtml(rows){
+ const sameUnit=rows.every(r=>r.unit===rows[0].unit);
+ return `<div class="duplicate-card"><h4>${esc(rows[0].name)}</h4><div class="source-list">${rows.map(r=>`<div class="source-line"><span>${esc(r.source)}</span><b>${r.qty} ${esc(r.unit)}</b></div>`).join('')}</div>${sameUnit?'':`<div class="notice warning" style="margin:7px 0"><b>Units are different.</b> Convert them to one unit before entering the combined amount.</div>`}<div class="combine-controls"><div><label for="combineQty-${rows[0].id}">Combined quantity</label><input id="combineQty-${rows[0].id}" type="number" min="0.01" step="0.25" inputmode="decimal" placeholder="Add the amounts"></div><div><label for="combineUnit-${rows[0].id}">Unit</label><select id="combineUnit-${rows[0].id}">${units.map(u=>`<option ${u===rows[0].unit?'selected':''}>${u}</option>`).join('')}</select></div><button type="button" class="primary combine-duplicates" data-ids="${rows.map(r=>r.id).join(',')}">Combine</button></div></div>`
+}
+function finalShoppingListHtml(){
+ const recipeRows=state.master.filter(x=>!x.required);
+ const requiredRows=state.master.filter(x=>x.required);
+ return `<div class="final-list">${recipeRows.map(finalShoppingRowHtml).join('')}</div>${requiredRows.length?`<h3 style="margin:18px 0 8px">Required household items</h3><p class="muted" style="margin-top:0">These household needs must be covered. Buy an item separately, or choose a recipe purchase that supplies enough for both the dinners and the household need. Do not count the same amount twice; increase the recipe amount to buy if needed. Use the final package size and quantity to check that the purchase is sufficient.</p><div class="final-list">${requiredRows.map(finalShoppingRowHtml).join('')}</div>`:''}`
+}
+function finalShoppingRowHtml(r){
+ const inv=findInventory(r.name);
+ const recipeText=r.required?'Required household item':(r.recipeQty!=null?`${r.recipeQty} ${esc(r.recipeUnit)} from menu`:esc(r.source));
+ return `<div class="final-row ${r.required?'required-row':''}"><div class="final-item"><span class="mobile-field-label">Item name</span><input aria-label="Shopping list item name" data-master-name="${r.id}" value="${esc(r.name)}" ${r.required?'readonly':''}><div class="final-meta">${esc(r.source)}</div></div><div class="decision-box"><b>${r.required?'Requirement':'Recipe needs'}</b>${recipeText}</div><div class="decision-box"><b>At home</b>${inv?`${inv.qty} ${esc(inv.unit)} • ${inv.level}`:'None listed'}</div><div><div class="buy-control"><input aria-label="Amount to buy for ${esc(r.name)}" type="number" min="${r.required?1:0}" step="0.25" data-master-qty="${r.id}" value="${r.qty}" ${r.required?'readonly':''}><select aria-label="Unit to buy for ${esc(r.name)}" data-master-unit="${r.id}" ${r.required?'disabled':''}>${units.map(u=>`<option ${u===r.unit?'selected':''}>${u}</option>`).join('')}</select></div><div class="buy-hint">${r.required?'Required household need.':'Adjust for what you have at home. Use 0 if you already have enough.'}</div>${r.required?coverageControlsHtml(r):''}</div></div>`
+}
+function coverageControlsHtml(r){return `<div style="margin-top:8px"><label for="coverage-${r.id}" class="field-label">How will you cover this need?</label><select id="coverage-${r.id}" data-coverage="${r.id}"><option value="">Buy separately</option>${state.master.filter(x=>!x.required&&Number(x.qty)>0).map(x=>`<option value="${x.id}" ${r.coveredBy===x.id?'selected':''}>Covered by: ${esc(x.name)} (${x.qty} ${esc(x.unit)} to buy)</option>`).join('')}</select>${r.coveredBy&&!coveringRow(r)?'<div class="buy-hint">The previous recipe purchase is no longer available. Choose another purchase or buy separately.</div>':''}</div>`}
+function completionStatus(){
+ let missing=[];
+ if(!String(state.studentName||'').trim())missing.push('Enter your first and last name.');
+ let menuError=menuValid();if(menuError)missing.push(menuError);
+ if(!state.masterBuilt)missing.push('Rebuild the shopping list after your latest menu changes.');
+ if(state.masterBuilt&&duplicateCount()>0)missing.push('Consolidate all possible duplicate shopping-list entries.');
+ if(pendingCombinedRows().length)missing.push('Recalculate combined ingredient amounts affected by menu changes.');
+ if(state.masterBuilt)state.master.forEach(x=>{if(!x.name.trim())missing.push('Every shopping-list row needs an item name.');if(!validNumber(x.qty))missing.push(`Enter a nonnegative amount to buy for ${x.name}; use 0 only when you have enough at home.`);if(x.required&&Number(x.qty)<1)missing.push(`${x.name} is required and must have a quantity of at least 1.`)});
+ let items=purchaseRows();
+ items.forEach(x=>{let sh=state.shop[x.id]||{};if(!String(sh.product||'').trim())missing.push(`Paste the Walmart product name for ${x.name}.`);if(!validNumber(sh.price)||Number(sh.price)<=0)missing.push(`Enter the price for ${x.name}.`);if(!validNumber(sh.packages,1,true))missing.push(`Enter a whole-number quantity of packages/items to buy for ${x.name}.`)});
+ [['expensive','Answer the most-expensive-dinner question.'],['saved','Answer the money-saving decision question.'],['reduce','Answer the reduce-by-$10 question.']].forEach(([k,msg])=>{if(!String(state.reflection[k]||'').trim())missing.push(msg)});
+ if(cartTotal()>state.budget)missing.push('Bring the final cart total within the assigned budget.');
+ missing=[...new Set(missing)];
+ return {complete:missing.length===0,missing};
+}
+function completionSummaryHtml(){
+ const items=purchaseRows();
+ const productDone=items.filter(x=>String((state.shop[x.id]||{}).product||'').trim()).length;
+ const priceDone=items.filter(x=>validNumber((state.shop[x.id]||{}).price)&&Number((state.shop[x.id]||{}).price)>0).length;
+ const qtyDone=items.filter(x=>validNumber((state.shop[x.id]||{}).packages,1,true)).length;
+ const refDone=['expensive','saved','reduce'].filter(k=>String(state.reflection[k]||'').trim()).length;
+ const budgetOk=cartTotal()<=state.budget;
+ const chip=(label,done,total)=>`<span class="status-chip ${done===total?'good':'warn'}">${label}: ${done}/${total}</span>`;
+ return `<div class="completion-summary" id="completionSummary"><b>Completion check</b><div class="status-row">${chip('Products',productDone,items.length)}${chip('Prices',priceDone,items.length)}${chip('Quantities',qtyDone,items.length)}${chip('Reflections',refDone,3)}<span class="status-chip ${budgetOk?'good':'warn'}">Budget: ${budgetOk?'✓ within':'over'}</span></div></div>`
+}
+function budgetState(){let total=cartTotal(),over=total>state.budget,pct=Math.min(100,state.budget?total/state.budget*100:0);return {total,over,pct,delta:roundMoney(Math.abs(state.budget-total))}}
+function budgetPanelHtml(){let b=budgetState(),cs=completionStatus();return `<section class="card sticky ${b.over?'over':''}" id="budgetCard"><h3>Budget Check</h3><div class="summary">Budget<strong style="display:block">${money(state.budget)}</strong></div><div class="summary" style="margin-top:8px">Current Cart<strong style="display:block" id="currentCart">${money(b.total)}</strong></div><div class="budgetbar"><div class="budgetfill" id="budgetFill" style="width:${b.pct}%"></div></div><p><b id="budgetMessage">${b.over?money(b.total-state.budget)+' over budget':money(state.budget-b.total)+' remaining'}</b></p><div id="budgetNotice" class="notice ${b.over?'warning':'success'}">${b.over?'You are over budget. Revise product choices, quantities, or your menu.':'Your current plan is within budget.'}</div><button class="primary" id="downloadPdfBtn" style="width:100%;margin-top:8px" ${cs.complete?'':'disabled'}>⬇ Download PDF</button><div class="pdf-note">Downloads your complete test as a PDF. Extra pages are added when needed so all your work stays readable.</div><div class="print-lock" id="printLock">${printLockHtml(cs)}</div></section>`}
+function printLockHtml(cs=completionStatus()){return cs.complete?'<span style="color:#166534"><b>✓ Test complete.</b> PDF download is unlocked.</span>':`<b>PDF download is locked until the test is complete.</b><ul class="completion-list">${cs.missing.slice(0,5).map(m=>`<li>${esc(m)}</li>`).join('')}${cs.missing.length>5?`<li>...and ${cs.missing.length-5} more item(s).</li>`:''}</ul>`}
+function walmart(){
+ if(!state.masterBuilt)return `<section class="card"><div class="notice warning">Build your shopping list first.</div>${navButtons('← Shopping List','',2)}</section>`;
+ let items=purchaseRows();
+ return `<div class="grid"><section class="card"><h2>Shop at Walmart</h2><p class="muted"><strong>Directions:</strong> Open Walmart, select <strong>Pickup</strong> and the nearby store assigned by your teacher, and find the product you would actually buy for each item. Choose items available for pickup at that store. <strong>Copy and paste the full product name from Walmart</strong>, enter its listed price, and enter how many packages/items you need to buy. Use real current prices and Walmart deals. Include the package size when you copy the product name, and enter the <strong>price for the whole package/item</strong>, not the small unit price shown for comparison. For items sold by weight, use the estimated total price for the amount you plan to buy and enter a quantity of 1. This is a planning activity; you do not need to place an order.</p><p><a class="button-link" href="https://www.walmart.com/" target="_blank" rel="noopener noreferrer">Open Walmart.com ↗</a></p>${state.master.some(coveringRow)?`<div class="notice">${state.master.filter(coveringRow).map(r=>`<div><b>${esc(r.name)}</b>: covered by your ${esc(coveringRow(r).name)} purchase. Make sure the package quantity covers both needs.</div>`).join('')}</div>`:''}${completionSummaryHtml()}<div class="shop-item sample-row"><div class="sample-tag">Sample — made-up price to show how to complete a row</div><b>Chicken Breast</b><span class="pill">Need: 2 lb</span><div class="shop-grid"><div class="shop-field"><label>Walmart Product Name</label><input value="Boneless Skinless Chicken Breasts, 2 lb package" disabled></div><div class="shop-field"><label>Price</label><div class="input-prefix"><span>$</span><input value="7.99" disabled></div></div><div class="shop-field"><label>Quantity to Buy</label><input value="1" disabled></div><div><b>$7.99</b><div class="muted" style="font-size:12px">item total</div></div></div></div>${items.map(x=>{let sh=state.shop[x.id]||{};return `<div class="shop-item"><b>${esc(x.name)}</b><span class="pill">Need: ${x.qty} ${x.unit}</span>${x.required?'<span class="pill warn">Required</span>':''}<div class="shop-grid"><div class="shop-field"><label>Walmart Product Name <span class="req">*</span></label><input aria-label="Walmart product name for ${esc(x.name)}" data-prod="${x.id}" value="${esc(sh.product||'')}" placeholder="Paste full Walmart product name"></div><div class="shop-field"><label>Price <span class="req">*</span></label><div class="input-prefix"><span>$</span><input aria-label="Price for ${esc(x.name)}" data-price="${x.id}" type="number" min="0" step="0.01" value="${sh.price??''}" placeholder="0.00" inputmode="decimal"></div></div><div class="shop-field"><label>Quantity to Buy <span class="req">*</span></label><input aria-label="Quantity to buy for ${esc(x.name)}" data-packs="${x.id}" type="number" min="1" step="1" value="${sh.packages??''}" placeholder="1" inputmode="numeric"></div><div><b id="itemTotal-${x.id}">${money((Number(sh.price)||0)*(Number(sh.packages)||0))}</b><div class="muted" style="font-size:12px">item total</div></div></div></div>`}).join('')}</section><aside>${budgetPanelHtml()}</aside></div><section class="card"><h2>Final Reflection</h2><p class="muted">Answer every question completely. These responses will appear in the reflection section of your downloaded PDF.</p><div class="field"><label>Which dinner do you think was the most expensive, and why? <span class="req">*</span></label><textarea data-ref="expensive">${esc(state.reflection.expensive||'')}</textarea></div><div class="field"><label>Identify one decision that helped you save money. <span class="req">*</span></label><textarea data-ref="saved">${esc(state.reflection.saved||'')}</textarea></div><div class="field"><label>If you had to reduce your total by another $10, what would you change? <span class="req">*</span></label><textarea data-ref="reduce">${esc(state.reflection.reduce||'')}</textarea></div>${navButtons('← Shopping List','',2)}</section>`;
+}
+function navButtons(backLabel,nextLabel,nextStep,special){return `<div class="actions"><div class="action-left">${backLabel?`<button class="secondary" data-prev>${backLabel}</button>`:''}</div><div class="action-right">${nextLabel?`<button class="primary" ${special?`id="${special}"`:`data-goto="${nextStep}"`}>${nextLabel}</button>`:''}</div></div>`}
+function menuIssues(){
+ const issues=[];
+ state.meals.forEach((m,mi)=>{
+  if(!m.main.trim())issues.push({message:`${m.day}: enter a main dish.`,selector:`[data-main="${mi}"]`,meal:mi});
+  if(!m.side.trim())issues.push({message:`${m.day}: enter a side item.`,selector:`[data-side="${mi}"]`,meal:mi});
+  if(!m.protein.name.trim())issues.push({message:`${m.day}: enter the protein ingredient.`,selector:`[data-ing-name="${mi}|protein"]`,meal:mi,protein:true});
+  if(!validNumber(m.protein.qty)||Number(m.protein.qty)<=0)issues.push({message:`${m.day}: enter the protein quantity.`,selector:`[data-ing-qty="${mi}|protein"]`,meal:mi,protein:true});
+  m.ingredients.forEach((ing,ii)=>{
+   const hasName=!!ing.name.trim(),hasQty=validNumber(ing.qty)&&Number(ing.qty)>0;
+   if(hasName&&!hasQty)issues.push({message:`${m.day}: enter a quantity for ${ing.name}.`,selector:`[data-ing-qty="${mi}|${ii}"]`,meal:mi});
+   if(!hasName&&hasQty)issues.push({message:`${m.day}: enter the ingredient name for the quantity you added.`,selector:`[data-ing-name="${mi}|${ii}"]`,meal:mi});
+  });
+ });
+ const byMain={};state.meals.forEach((m,mi)=>{const key=norm(m.main);if(key)(byMain[key]||(byMain[key]=[])).push(mi)});
+ Object.values(byMain).filter(ids=>ids.length>1).forEach(ids=>ids.forEach(mi=>issues.push({message:`${state.meals[mi].day}: main dishes must be different.`,selector:`[data-main="${mi}"]`,meal:mi})));
+ if(!state.teacherChecked)issues.push({message:'Have your teacher review the menu, then check the teacher-review box.',selector:'#teacherChecked',teacher:true});
+ return issues;
+}
+function menuValid(){const issues=menuIssues();return issues.length?issues[0].message:''}
+function clearMenuValidation(){
+ document.querySelectorAll('.field-error').forEach(el=>{el.classList.remove('field-error');el.removeAttribute('aria-invalid')});
+ document.querySelectorAll('.meal.has-error,.protein-row.has-error,.teacher-check.has-error').forEach(el=>el.classList.remove('has-error'));
+ document.querySelectorAll('.field-error-note').forEach(el=>el.remove());
+ const summary=document.getElementById('menuErrorSummary');if(summary)summary.innerHTML='';
+}
+function showMenuValidation({jump=true}={}){
+ if(state.step!==1)return false;
+ clearMenuValidation();
+ const issues=menuIssues();if(!issues.length)return true;
+ const uniqueMessages=[...new Set(issues.map(x=>x.message))];
+ const summary=document.getElementById('menuErrorSummary');if(summary)summary.innerHTML=`<div class="notice error menu-error-summary" role="alert"><b>${uniqueMessages.length} item${uniqueMessages.length===1?'':'s'} need attention before you can continue.</b><ul>${uniqueMessages.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+ issues.forEach(issue=>{
+  const el=document.querySelector(issue.selector);if(el){el.classList.add('field-error');el.setAttribute('aria-invalid','true')}
+  const meal=document.querySelector(`[data-meal-card="${issue.meal}"]`);if(meal)meal.classList.add('has-error');
+  if(issue.protein){const p=document.querySelector(`[data-protein-card="${issue.meal}"]`);if(p)p.classList.add('has-error')}
+  if(issue.teacher){const t=document.getElementById('teacherCheckWrap');if(t)t.classList.add('has-error')}
+ });
+ if(jump){const first=document.querySelector(issues[0].selector);if(first){first.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>first.focus({preventScroll:true}),250)}}
+ return false;
+}
+function gotoStep(i){i=Number(i);if(i===2&&!state.masterBuilt){let issues=menuIssues();if(issues.length){state.step=1;save();render();setTimeout(()=>showMenuValidation({jump:true}),0);return}else{buildMaster();state.step=2}}else if(i===3&&!state.masterBuilt){transientNotice='Build your shopping list from the Dinner Menu first.';state.step=1}else if(i===3&&(duplicateCount()>0||pendingCombinedRows().length)){transientNotice='Combine repeated recipe ingredients and recheck combined amounts affected by menu changes in Part 1 before shopping at Walmart.';state.step=2}else state.step=i;save();render();window.scrollTo(0,0)}
+function refreshWalmartUI(){
+ let b=budgetState();
+ let cart=document.getElementById('currentCart');if(cart)cart.textContent=money(b.total);
+ let stat=document.getElementById('cartStat');if(stat)stat.textContent=money(b.total);
+ let fill=document.getElementById('budgetFill');if(fill)fill.style.width=b.pct+'%';
+ let msg=document.getElementById('budgetMessage');if(msg)msg.textContent=b.over?money(b.total-state.budget)+' over budget':money(state.budget-b.total)+' remaining';
+ let notice=document.getElementById('budgetNotice');if(notice){notice.className='notice '+(b.over?'warning':'success');notice.textContent=b.over?'You are over budget. Revise product choices, quantities, or your menu.':'Your current plan is within budget.'}
+ let card=document.getElementById('budgetCard');if(card)card.classList.toggle('over',b.over);
+ document.querySelectorAll('[data-price]').forEach(e=>{let id=e.dataset.price,sh=state.shop[id]||{},t=document.getElementById('itemTotal-'+id);if(t)t.textContent=money((Number(sh.price)||0)*(Number(sh.packages)||0))});
+ let cs=completionStatus(),pb=document.getElementById('downloadPdfBtn'),lock=document.getElementById('printLock');if(pb)pb.disabled=!cs.complete;if(lock)lock.innerHTML=printLockHtml(cs);let comp=document.getElementById('completionSummary');if(comp)comp.outerHTML=completionSummaryHtml();
+}
+function showUndo(message,undoFn){let host=document.getElementById('undoHost');if(!host)return;clearTimeout(showUndo.t);host.innerHTML=`<div class="undo-toast"><span>${esc(message)}</span><button type="button" id="undoDelete">Undo</button></div>`;let btn=document.getElementById('undoDelete');if(btn)btn.onclick=()=>{clearTimeout(showUndo.t);host.innerHTML='';undoFn()};showUndo.t=setTimeout(()=>{host.innerHTML=''},6000)}
+function bind(){
+ let sn=document.getElementById('studentName');if(sn)sn.oninput=()=>{state.studentName=sn.value;save();if(state.step===3)refreshWalmartUI()};
+ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>gotoStep(b.dataset.step));
+ document.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>gotoStep(Math.max(0,state.step-1)));
+ document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>gotoStep(b.dataset.goto));
+
+ document.querySelectorAll('[data-main]').forEach(e=>e.oninput=()=>{state.meals[+e.dataset.main].main=e.value;state.masterBuilt=false;state.teacherChecked=false;save()});
+ document.querySelectorAll('[data-side]').forEach(e=>e.oninput=()=>{state.meals[+e.dataset.side].side=e.value;state.masterBuilt=false;state.teacherChecked=false;save()});
+ document.querySelectorAll('[data-ing-name]').forEach(e=>e.oninput=()=>{let[mi,key]=e.dataset.ingName.split('|');if(key==='protein')state.meals[+mi].protein.name=e.value;else state.meals[+mi].ingredients[+key].name=e.value;state.masterBuilt=false;state.teacherChecked=false;save()});
+ document.querySelectorAll('[data-ing-qty]').forEach(e=>e.oninput=()=>{let[mi,key]=e.dataset.ingQty.split('|');if(key==='protein')state.meals[+mi].protein.qty=e.value;else state.meals[+mi].ingredients[+key].qty=e.value;state.masterBuilt=false;state.teacherChecked=false;save()});
+ document.querySelectorAll('[data-ing-unit]').forEach(e=>e.onchange=()=>{let[mi,key]=e.dataset.ingUnit.split('|');if(key==='protein')state.meals[+mi].protein.unit=e.value;else state.meals[+mi].ingredients[+key].unit=e.value;state.masterBuilt=false;state.teacherChecked=false;save()});
+ document.querySelectorAll('.add-ing').forEach(b=>b.onclick=()=>{state.meals[+b.dataset.mi].ingredients.push({id:uid(),name:'',qty:'',unit:'count'});state.masterBuilt=false;state.teacherChecked=false;save();render()});
+ document.querySelectorAll('.remove-ing').forEach(b=>b.onclick=()=>{let m=state.meals[+b.dataset.mi];if(m.ingredients.length>1)m.ingredients.splice(+b.dataset.ii,1);else m.ingredients[0]={id:uid(),name:'',qty:'',unit:'count'};state.masterBuilt=false;state.teacherChecked=false;save();render()});
+ let tc=document.getElementById('teacherChecked');if(tc)tc.onchange=()=>{state.teacherChecked=tc.checked;if(tc.checked){tc.classList.remove('field-error');tc.removeAttribute('aria-invalid');let wrap=document.getElementById('teacherCheckWrap');if(wrap)wrap.classList.remove('has-error')}save()};
+ let ts=document.getElementById('toShopping');if(ts)ts.onclick=()=>{if(!showMenuValidation({jump:true}))return;buildMaster();state.step=2;save();render();window.scrollTo(0,0)};
+
+ document.querySelectorAll('[data-master-name]').forEach(e=>{e.oninput=()=>{let r=state.master.find(x=>x.id===e.dataset.masterName);if(r&&!r.required){r.name=e.value;r.editedName=true;save()}};e.onchange=()=>{save();render()}});
+ document.querySelectorAll('[data-master-qty]').forEach(e=>e.oninput=()=>{let r=state.master.find(x=>x.id===e.dataset.masterQty);if(r){let v=Number(e.value);r.qty=r.required?Math.max(1,v||1):(e.value===''?'':v);r.editedQty=!r.required;if(r.required&&Number(e.value)<1)e.value=1;save()}});
+ document.querySelectorAll('[data-master-unit]').forEach(e=>e.onchange=()=>{let r=state.master.find(x=>x.id===e.dataset.masterUnit);if(r&&!r.required){r.unit=e.value;r.editedUnit=true;save()}});
+
+ document.querySelectorAll('[data-coverage]').forEach(e=>e.onchange=()=>{const r=state.master.find(x=>x.id===e.dataset.coverage);if(r&&r.required){r.coveredBy=e.value;save();render()}});
+ document.querySelectorAll('.reconfirm-combined').forEach(b=>b.onclick=()=>{const r=state.master.find(x=>x.id===b.dataset.id),qty=document.getElementById('reviewQty-'+r.id).value,unit=document.getElementById('reviewUnit-'+r.id).value;if(!validNumber(qty,0)||Number(qty)<=0){transientNotice='Enter a positive recalculated quantity.';render();return}r.qty=Number(qty);r.unit=unit;r.recipeQty=Number(qty);r.recipeUnit=unit;r.needsRecombine=false;delete state.shop[r.id];r.editedQty=true;r.editedUnit=true;save();render()});
+ document.querySelectorAll('.combine-duplicates').forEach(b=>b.onclick=()=>{
+  const ids=b.dataset.ids.split(','),rows=ids.map(id=>state.master.find(x=>x.id===id)).filter(Boolean);
+  if(rows.length<2)return;
+  const qtyEl=document.getElementById('combineQty-'+rows[0].id),unitEl=document.getElementById('combineUnit-'+rows[0].id);
+  const qty=Number(qtyEl&&qtyEl.value),unit=unitEl&&unitEl.value;
+  if(!(qty>0)){transientNotice=`Enter the combined quantity for ${rows[0].name} before clicking Combine.`;render();return}
+  const snapshot=JSON.parse(JSON.stringify({rows,shop:state.shop})),survivor=rows[0];
+  survivor.qty=qty;survivor.unit=unit;survivor.editedQty=true;survivor.editedUnit=true;survivor.consolidated=true;
+  survivor.sourceKeys=[...new Set(rows.flatMap(r=>r.sourceKeys||[]))];survivor.source=rows.map(r=>r.source).join(' + ');
+  survivor.recipeQty=rows.every(r=>r.recipeUnit===unit&&r.recipeQty!=null)?rows.reduce((sum,r)=>sum+Number(r.recipeQty||0),0):null;survivor.recipeUnit=unit;survivor.recipeQty=qty;survivor.needsRecombine=false;survivor.sourceSnapshot=recipeSources().filter(x=>survivor.sourceKeys.includes(x.key)).map(x=>({key:x.key,name:x.name,qty:x.qty,unit:x.unit}));
+  const removedIds=new Set(ids.slice(1));state.master=state.master.filter(r=>!removedIds.has(r.id));ids.slice(1).forEach(id=>delete state.shop[id]);
+  save();render();
+  showUndo(`${survivor.name} combined.`,()=>{state.master=state.master.filter(r=>!ids.includes(r.id));state.master.push(...snapshot.rows);state.master.sort((a,b)=>norm(a.name).localeCompare(norm(b.name)));state.shop=snapshot.shop;save();render()});
+ });
+
+ document.querySelectorAll('[data-prod]').forEach(e=>e.oninput=()=>{state.shop[e.dataset.prod]=state.shop[e.dataset.prod]||{};state.shop[e.dataset.prod].product=e.value;save();refreshWalmartUI()});
+ document.querySelectorAll('[data-price]').forEach(e=>e.oninput=()=>{state.shop[e.dataset.price]=state.shop[e.dataset.price]||{};state.shop[e.dataset.price].price=e.value===''?'':roundMoney(e.value);save();refreshWalmartUI()});
+ document.querySelectorAll('[data-packs]').forEach(e=>e.oninput=()=>{state.shop[e.dataset.packs]=state.shop[e.dataset.packs]||{};state.shop[e.dataset.packs].packages=e.value===''?'':Math.max(0,Number(e.value)||0);save();refreshWalmartUI()});
+ document.querySelectorAll('[data-ref]').forEach(e=>e.oninput=()=>{state.reflection[e.dataset.ref]=e.value;save();refreshWalmartUI()});
+ document.querySelectorAll('[data-main],[data-side],[data-ing-name],[data-ing-qty],[data-ing-unit]').forEach(e=>{const evt=e.tagName==='SELECT'?'change':'input';e.addEventListener(evt,()=>{if(e.classList.contains('field-error')){e.classList.remove('field-error');e.removeAttribute('aria-invalid')}const meal=e.closest('.meal');if(meal&&menuIssues().filter(x=>x.meal===Number(meal.dataset.mealCard)).length===0)meal.classList.remove('has-error')})});
+ let pb=document.getElementById('downloadPdfBtn');if(pb)pb.onclick=()=>{let cs=completionStatus();if(!cs.complete){transientNotice='Finish every Walmart field and reflection question, combine duplicates, and stay within budget before downloading the PDF.';render();return}downloadPdf()};
+ document.getElementById('downloadBackup').onclick=downloadBackup;document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();document.getElementById('restoreFile').onchange=restoreBackup;
+}
+function downloadBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);let n=(state.studentName||'Student').trim().replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').slice(0,40)||'Student';a.download=`Grocery_Test_${n}_${state.attemptId}.groceryprogress.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+
+function restoreBackup(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{const next=validateState(JSON.parse(r.result));state=next;save();render();recoveryBanner();alert('Progress restored successfully.')}catch(e){alert('That file is not a valid Grocery Test backup. Your current work has not changed.')}};r.onerror=()=>alert('Could not read that backup. Your current work has not changed.');r.readAsText(f);ev.target.value=''}
+function pdfAscii(text){return String(text??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\x20-\x7E]/g,'')}
+function pdfEsc(text){return pdfAscii(text).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function pdfWrap(text,maxChars){const words=pdfAscii(text).split(/\s+/).filter(Boolean),lines=[];let line='';for(const w of words){const next=line?line+' '+w:w;if(next.length>maxChars&&line){lines.push(line);line=w}else line=next}if(line)lines.push(line);return lines.length?lines:['']}
+function pdfText(text,x,y,size=10,bold=false){return `BT /${bold?'F2':'F1'} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${pdfEsc(text)}) Tj ET\n`}
+function pdfLine(x1,y1,x2,y2){return `${x1} ${y1} m ${x2} ${y2} l S\n`}
+function pdfWrapped(text,x,y,maxChars,size=9,leading=11,bold=false){let out='',lines=pdfWrap(text,maxChars);lines.forEach((line,i)=>out+=pdfText(line,x,y-i*leading,size,bold));return {cmd:out,y:y-lines.length*leading}}
+function makePdfBlob(pageStreams){
+ const pageCount=pageStreams.length,font1=3+pageCount*2,font2=font1+1,totalObjects=font2,objects=new Array(totalObjects+1);
+ objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+ const kids=[];for(let i=0;i<pageCount;i++)kids.push(`${3+i*2} 0 R`);
+ objects[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pageCount} >>`;
+ for(let i=0;i<pageCount;i++){const pageObj=3+i*2,streamObj=4+i*2,content=pageStreams[i];objects[pageObj]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font1} 0 R /F2 ${font2} 0 R >> >> /Contents ${streamObj} 0 R >>`;objects[streamObj]=`<< /Length ${content.length} >>\nstream\n${content}endstream`}
+ objects[font1]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';objects[font2]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
+ let pdf='%PDF-1.4\n',offsets=new Array(totalObjects+1).fill(0);for(let i=1;i<=totalObjects;i++){offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`}
+ const xref=pdf.length;pdf+=`xref\n0 ${totalObjects+1}\n0000000000 65535 f \n`;for(let i=1;i<=totalObjects;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+=`trailer\n<< /Size ${totalObjects+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([pdf],{type:'application/pdf'})
+}
+
+function pdfWidth(text,size=9,bold=false){pdfWidth.canvas=pdfWidth.canvas||document.createElement('canvas');const ctx=pdfWidth.canvas.getContext('2d');ctx.font=`${bold?'bold ':''}${size}px Arial`;return ctx.measureText(pdfAscii(text)).width}
+function pdfFitLines(text,width,size=9,bold=false){const lines=[];for(const paragraph of String(text??'').split(/\r?\n/)){let line='';for(const word of pdfAscii(paragraph).split(/\s+/).filter(Boolean)){if(pdfWidth(line?line+' '+word:word,size,bold)<=width){line=line?line+' '+word:word;continue}if(line){lines.push(line);line=''}let part='';for(const ch of word){if(part&&pdfWidth(part+ch,size,bold)>width){lines.push(part);part=''}part+=ch}line=part}lines.push(line)}return lines.length?lines:['']}
+function pdfDocument(){
+ const pages=[];let c='',y=0,title='',table=false;
+ const xs=[36,136,198,416,452,508],widths=[92,54,210,28,48,60];
+ function finish(){if(c)pages.push(c);c=''}
+ function heading(){c+=pdfText(title,36,756,18,true);y=737;for(const line of pdfFitLines(`${state.studentName}  |  Attempt ${state.attemptId}  |  Budget ${money(state.budget)}`,540,9)){c+=pdfText(line,36,y,9);y-=12}c+=pdfLine(36,y,576,y);y-=20;if(table){['Item','Amount','Walmart Product','Qty','Price','Total'].forEach((t,i)=>c+=pdfText(t,xs[i],y,9,true));c+=pdfLine(36,y-7,576,y-7);y-=22}}
+ function newPage(){finish();heading()}
+ function section(t,isTable=false){finish();title=t;table=isTable;heading()}
+ function ensure(height){if(y-height<48)newPage()}
+ function text(value,size=9.5,bold=false,indent=0,gap=5){const leading=size+3;for(const line of pdfFitLines(value,540-indent,size,bold)){ensure(leading);c+=pdfText(line,36+indent,y,size,bold);y-=leading}y-=gap}
+ function rule(){ensure(12);c+=pdfLine(36,y,576,y);y-=12}
+ section('Weekly Dinner Menu');
+ state.meals.forEach(m=>{ensure(70);text(`${m.day}: ${m.main}`,12,true);text(`Side: ${m.side}`,9.5,false,10);text(`Protein: ${m.protein.name} - ${m.protein.qty} ${m.protein.unit}`,9.5,false,10);const others=m.ingredients.filter(i=>i.name.trim()).map(i=>`${i.name} (${i.qty} ${i.unit})`).join(', ')||'None listed';text('Other ingredients: '+others,9.5,false,10);rule()});
+ section('Final Grocery Shopping List',true);
+ purchaseRows().forEach(row=>{const sh=state.shop[row.id]||{},cells=[row.name+(row.required?' *':''),`${row.qty} ${row.unit}`,sh.product,String(sh.packages),money(sh.price),money(Number(sh.price)*Number(sh.packages))];const lines=cells.map((v,i)=>pdfFitLines(v,widths[i],9));let offset=0,count=Math.max(...lines.map(x=>x.length));if(count*12+17<=640)ensure(count*12+17);while(offset<count){ensure(24);const available=Math.max(1,Math.floor((y-58)/12)),chunk=Math.min(count-offset,available);for(let j=0;j<chunk;j++){lines.forEach((column,i)=>{if(column[offset+j]!=null)c+=pdfText(column[offset+j],xs[i],y-j*12,9)})}y-=chunk*12+7;c+=pdfLine(36,y+3,576,y+3);y-=10;offset+=chunk;if(offset<count)newPage()}});
+ table=false;text(`Final Total: ${money(cartTotal())}    Remaining: ${money(state.budget-cartTotal())}`,10,true,0,10);text('* Required household item',8);
+ const covered=state.master.filter(coveringRow);if(covered.length){text('Household needs covered by recipe purchases',10,true);covered.forEach(r=>text(`${r.name}: covered by ${coveringRow(r).name}`,9))}
+ const atHome=state.master.filter(x=>!x.required&&Number(x.qty)===0);if(atHome.length){text('Recipe ingredients supplied entirely from home',10,true);atHome.forEach(r=>text(`${r.name}: ${r.recipeQty==null?r.source:r.recipeQty+' '+r.recipeUnit} needed; 0 to buy.`,9))}
+ section('Final Reflection');
+ [['1. Which dinner do you think was the most expensive, and why?',state.reflection.expensive],['2. Identify one decision that helped you save money.',state.reflection.saved],['3. If you had to reduce your total by another $10, what would you change?',state.reflection.reduce]].forEach(([q,a])=>{ensure(55);text(q,10,true);text(a,9.5,false,8,12);rule()});
+ finish();return pages.map((page,i)=>page+pdfText(`Page ${i+1} of ${pages.length}`,500,24,8));
+}
+function downloadPdf(){const cs=completionStatus();if(!cs.complete){transientNotice='Complete the test before downloading the PDF.';render();return}const name=(state.studentName||'Student').trim().replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').slice(0,40)||'Student';downloadData(makePdfBlob(pdfDocument()),`Grocery_Test_${name}_${state.attemptId}.pdf`)}
+
+load();
+</script>
+</body>
+</html>
